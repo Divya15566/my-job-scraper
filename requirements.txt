@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+lxml
+seleniumbase
+python-dotenv
+flask
+dotenv

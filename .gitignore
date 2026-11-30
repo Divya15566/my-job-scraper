@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+
+# Chrome profile (session data)
+chrome_profile/
+
+# Runtime data
+seen_jobs*.json
+
+# IDE / tools
+.venv/
+.claude/
+.idea/
+.vscode/
