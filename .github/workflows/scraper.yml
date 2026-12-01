@@ -20,7 +20,9 @@ concurrency:
 jobs:
   scrape-and-notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Full run (startup sweep + all scrapers) has taken ~40 min; leave headroom
+    # so the jobs.db commit step always runs before the timeout.
+    timeout-minutes: 90
 
     steps:
       # 1. Checkout master branch
