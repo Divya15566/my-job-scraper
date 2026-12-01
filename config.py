@@ -29,16 +29,10 @@ SEARCH_KEYWORDS = [
     "Junior Business Analyst",
     "Data Analyst Intern",
     "Analytics Intern",
-    "AI Trainer",
-    "AI Data Trainer",
-    "AI Evaluator",
-    "AI Response Evaluator",
-    "Data Annotator",
     "Data Quality Analyst",
-    "Data Associate",
 ]
 
-# Relevant domain terms — job title must strictly relate to Flutter/Dart or Mobile
+# Relevant domain terms — job title must strictly relate to analyst roles
 RELEVANT_TITLE_TERMS = [
     "data analyst",
     "junior data analyst",
@@ -53,19 +47,7 @@ RELEVANT_TITLE_TERMS = [
     "junior business analyst",
     "data analyst intern",
     "analytics intern",
-    "ai trainer",
-    "ai data trainer",
-    "ai evaluator",
-    "ai response evaluator",
-    "data annotator",
     "data quality analyst",
-    "data associate",
-    "data reviewer",
-    "data labeler",
-    "ai annotation",
-    "data annotation",
-    "data validation",
-    "data entry analyst",
 ]
 
 
@@ -89,7 +71,8 @@ SEARCH_DELAY_MAX = 40
 # Max age of job posting to notify (in hours)
 MAX_JOB_AGE_HOURS = 24
 
-# Experience level filter: 1 = Internship, 2 = Entry level, 3 = Associate
+# Experience level filter (LinkedIn f_E): 1 = Internship, 2 = Entry level.
+# Covers fresher / no experience / intern / trainee / apprentice roles.
 EXPERIENCE_LEVELS = ["1", "2"]
 
 # Blacklisted companies — jobs from these are skipped
@@ -129,7 +112,10 @@ BLACKLISTED_TITLE_KEYWORDS = [
     "team lead",
     "architect",
 
-    # Higher experience requirements
+    # Higher experience requirements (fresher role — exclude 2+ years and above)
+    "2+ years",
+    "3+ years",
+    "4+ years",
     "5+ years",
     "6+ years",
     "7+ years",

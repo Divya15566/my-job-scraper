@@ -1,0 +1,35 @@
+JOB PORTALS
+===========
+
+1.  LinkedIn             - linkedin.com/jobs          - linkedin_scraper.py (Selenium)
+2.  Internshala          - internshala.com           - internshala_scraper.py (Selenium)
+3.  Naukri               - naukri.com                - naukri_scraper.py (Selenium)
+4.  Hirist               - hirist.tech               - scrapers/hirist.py (Selenium)
+5.  Foundit (Monster)    - foundit.in                - scrapers/foundit.py (Selenium)
+6.  Indeed India         - indeed.co.in              - scrapers/indeed.py
+7.  CareerJet            - careerjet.co.in           - scrapers/careerjet.py
+8.  Arc                  - arc.dev                   - scrapers/arc.py
+9.  Y Combinator         - workatastartup.com        - scrapers/ycombinator.py
+10. Wellfound            - wellfound.com             - scrapers/wellfound.py
+11. Instahyre            - instahyre.com             - scrapers/instahyre.py
+12. Glassdoor India      - glassdoor.co.in           - scrapers/glassdoor.py
+13. Cutshort             - cutshort.io               - scrapers/cutshort.py
+14. Dice                 - dice.com                  - scrapers/dice.py
+15. ZipRecruiter         - ziprecruiter.com          - scrapers/ziprecruiter.py
+16. HiringCafe           - hiring.cafe               - scrapers/hiringcafe.py
+17. Otta                 - app.otta.com              - scrapers/otta.py
+18. Peerlist             - peerlist.io               - scrapers/peerlist.py
+19. Unstop               - unstop.com                - scrapers/unstop.py
+20. AccioJob             - acciojob.com              - scrapers/acciojobs.py
+21. OneRoadmap           - oneroadmap.io             - scrapers/oneroadmap.py
+22. WeWorkRemotely       - weworkremotely.com        - scrapers/weworkremotely.py
+23. a16z Job Board       - jobs.a16z.com             - scrapers/a16z.py
+24. Jooble               - in.jooble.org             - scrapers/jooble.py (needs API key)
+25. OffCampusJobDrives   - offcampusjobdrives.com    - scrapers/offcampusjobdrives.py
+
+NOTES
+-----
+- Portals 1-5 use Selenium (real browser); 6-25 are HTTP scrapers.
+- Jooble (#24) requires a free API key from https://jooble.org/api/about
+- OffCampusJobDrives (#25) pulls posts via its WordPress REST API.
+- Each portal has an ENABLE_* flag in config.py.

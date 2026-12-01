@@ -8,21 +8,20 @@ Set the env var JOOBLE_API_KEY or add it to your .env file.
 """
 
 import hashlib
-import os
 import re
 
 import requests
 
 from scrapers.base import delay, make_job
 
-# API key loaded from environment
-JOOBLE_API_KEY = os.environ.get("JOOBLE_API_KEY", "")
+# config.py loads .env (load_dotenv), so the key is available here
+from config import JOOBLE_API_KEY
 
-# Use the India regional endpoint for Bangalore-focused results
-_BASE_URL = "https://in.jooble.org/api"
+# Global API host. The regional host (in.jooble.org) returns 403.
+_BASE_URL = "https://jooble.org/api"
 
 
-def _query_jooble(keyword, location="Bengaluru", page=1):
+def _query_jooble(keyword, location="Bengaluru, Karnataka, India", page=1):
     """POST a search query to the Jooble API and return the raw JSON response."""
     if not JOOBLE_API_KEY:
         print("  [WARN] JOOBLE_API_KEY not set — skipping Jooble")
@@ -102,7 +101,8 @@ def scrape_all_keywords(keywords, on_new_job=None):
         return []
 
     all_jobs = []
-    locations = ["Bengaluru", "Remote"]
+    # Jooble needs a country-qualified city; bare "Bengaluru" returns 0 results.
+    locations = ["Bengaluru, Karnataka, India", "Remote"]
 
     for keyword in keywords:
         for loc in locations:
