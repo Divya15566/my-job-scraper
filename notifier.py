@@ -54,7 +54,8 @@ def _post_embed(embed: dict) -> bool:
             return False
         return True
     except requests.RequestException as e:
-        print(f"  [ERROR] Discord POST failed: {e}")
+        # Never print the exception text: it can contain the webhook URL (a secret).
+        print(f"  [ERROR] Discord POST failed: {type(e).__name__}")
         return False
 
 
@@ -111,7 +112,8 @@ def send_google_sheet_row(job) -> bool:
             return False
         return True
     except Exception as e:
-        print(f"  [ERROR] Google Sheet sync exception: {e}")
+        # Never print the exception text: it can contain the Apps Script URL (a secret).
+        print(f"  [ERROR] Google Sheet sync exception: {type(e).__name__}")
         return False
 
 

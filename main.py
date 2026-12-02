@@ -11,6 +11,7 @@ found and verified as new.
 """
 
 import collections
+import re
 import signal
 import sys
 import threading
@@ -56,9 +57,17 @@ _log_buffer = collections.deque(maxlen=500)
 _log_lock = threading.Lock()
 _log_subscribers = []          # list of threading.Event objects
 
+_URL_RE = re.compile(r"https?://\S+")
+
+
+def _redact(msg: str) -> str:
+    """Strip URLs so secrets embedded in one (webhook / API key) never reach logs."""
+    return _URL_RE.sub("<url>", msg)
+
 
 def _log(msg: str):
     """Print a message AND store it in the ring buffer for the dashboard."""
+    msg = _redact(msg)
     print(msg)
     ts = datetime.now().strftime("%H:%M:%S")
     entry = f"[{ts}] {msg}"

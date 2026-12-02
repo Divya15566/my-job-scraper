@@ -45,10 +45,11 @@ def _query_jooble(keyword, location="Bengaluru, Karnataka, India", page=1):
         return resp.json()
     except requests.exceptions.HTTPError as e:
         status = e.response.status_code if e.response is not None else "?"
-        print(f"  [WARN] Jooble API HTTP {status}: {e}")
+        # Do not print e: the URL contains the API key.
+        print(f"  [WARN] Jooble API HTTP {status}")
         return None
     except Exception as e:
-        print(f"  [WARN] Jooble API request failed: {e}")
+        print(f"  [WARN] Jooble API request failed: {type(e).__name__}")
         return None
 
 
