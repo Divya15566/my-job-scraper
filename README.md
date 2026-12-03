@@ -88,6 +88,14 @@ You can run the scraper in the cloud using **GitHub Actions**. It runs on GitHub
    - The scraper will automatically run every 3 hours in the cloud.
    - You can also manually trigger it anytime by going to the **Actions** tab on GitHub, clicking **24/7 Flutter Job Scraper**, and clicking **Run workflow**.
 
+> **Note on scheduling:** GitHub's cron scheduler is *best-effort*. Under load it
+> delays and silently drops `schedule` events, so a single `17 */3 * * *` entry
+> can end up firing only once a day. The workflow therefore registers several
+> cheap triggers per hour and a "Decide whether to run" step skips them unless
+> the last real run started more than ~2h50m ago. This keeps the scraper at its
+> intended ~3-hour cadence. If you need a hard guarantee (or want 24/7
+> coverage), use the always-on VM option below instead.
+
 ---
 
 ## Google Sheets Tracking (Auto-Sync)
