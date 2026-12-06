@@ -118,7 +118,7 @@ You can automatically send every newly discovered job to a **Google Sheet** so y
 The script creates the header row automatically:
 `Date | Title | Company | Location | Source | Keyword | Job URL | Status | Notes | Job ID`
 
-Now, whenever a new job is scraped, a row is automatically added with the date, job title, company, source, and a clickable **Open Job** link.
+Now, whenever a new job is scraped, a row is automatically added with the date, job title, company, source, and a clickable **Open Job** link. The script skips any row whose `Job ID` is already present, so retries or repeated runs can never duplicate a row.
 
 **Verify it works:** open the `/exec` URL in a browser — you should see `Google Sheets Webhook Active`. Then run the scraper once (`python main.py --once`) and check that rows appear.
 
@@ -126,6 +126,9 @@ Now, whenever a new job is scraped, a row is automatically added with the date, 
 - *401/403* — set "Who has access" to **Anyone** and redeploy.
 - *Changes don't take effect* — Deploy ➔ Manage deployments ➔ Edit ➔ Version: **New version** ➔ Deploy. The URL stays the same.
 - *Rows stop appearing after a code edit* — you are still serving the old deployment; redeploy a new version.
+- *No rows and no errors* — confirm the `GOOGLE_SHEET_WEBHOOK_URL` secret exists in **Settings → Secrets and variables → Actions**; without it the sync is silently skipped.
+
+> Treat the `/exec` URL like a password: anyone who has it can append rows to your sheet. It belongs only in `.env` (gitignored) and GitHub Actions secrets — never in the repo or logs.
 
 
 ---
