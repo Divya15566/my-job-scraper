@@ -115,10 +115,16 @@ def send_google_sheet_row(job) -> bool:
         try:
             result = resp.json()
         except ValueError:
-            result = None
-        if isinstance(result, dict) and result.get("status") == "error":
+            print("  [ERROR] Google Sheet returned a non-JSON response (check the deployment's access setting)")
+            return False
+
+        status = result.get("status") if isinstance(result, dict) else None
+        if status == "error":
             message = str(result.get("message", ""))[:120]
             print(f"  [ERROR] Google Sheet script error: {message}")
+            return False
+        if status not in ("success", "duplicate"):
+            print("  [ERROR] Google Sheet returned an unexpected response")
             return False
         return True
     except Exception as e:
