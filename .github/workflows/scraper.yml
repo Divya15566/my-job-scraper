@@ -10,6 +10,11 @@ on:
 
   # Allows manual execution and external triggers
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if a scrape started recently"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +49,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MIN_INTERVAL_MINUTES: "170"
         run: |
+          # A manual dispatch with force=true always runs (used for testing).
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "Forced manual run — skipping the interval gate."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           set +e
           last_start=$(gh api \
             "repos/${GITHUB_REPOSITORY}/actions/workflows/scraper.yml/runs?per_page=30" \
