@@ -70,7 +70,7 @@ def _scrape_keyword(keyword, driver, on_new_job=None):
             clean_href = href.split("?")[0]
             job_url = f"https://www.hirist.tech{clean_href}"
 
-            passes, reason = passes_filters(title, company, card_text=exp_text, location=location)
+            passes, reason = passes_filters(title, company, card_text=exp_text, location=location, india_only=True)
             if not passes:
                 continue
 

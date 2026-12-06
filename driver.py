@@ -179,21 +179,58 @@ REMOTE_LOCATIONS = [
     "virtual",
 ]
 
+# Cities/states used to recognise "remote in India" as opposed to remote roles
+# in the US/EU. A plain "Remote" carries no country, so it is NOT enough.
+INDIA_LOCATION_TERMS = [
+    "hyderabad", "pune", "mumbai", "chennai", "delhi", "gurgaon", "gurugram",
+    "noida", "kolkata", "ahmedabad", "jaipur", "kochi", "cochin",
+    "thiruvananthapuram", "trivandrum", "coimbatore", "indore", "chandigarh",
+    "lucknow", "nagpur", "mysore", "mysuru", "visakhapatnam", "vizag",
+    "bhubaneswar", "dehradun", "goa", "kerala", "karnataka", "maharashtra",
+    "tamil nadu", "telangana", "andhra pradesh", "west bengal", "gujarat",
+    "rajasthan", "uttar pradesh", "haryana", "punjab", "madhya pradesh",
+    "odisha", "bihar", "assam", "jharkhand", "chhattisgarh", "uttarakhand",
+    "himachal", "jammu", "kashmir",
+]
 
-def is_valid_location(location: str) -> bool:
+# Boards that only list Indian jobs. For these, a bare "Remote" (no country) is
+# still in India, so the country check can be relaxed.
+INDIA_ONLY_SOURCES = {
+    "Naukri", "Internshala", "Foundit", "Hirist", "Instahyre", "Cutshort",
+    "Unstop", "AccioJobs", "OffCampusJobDrives",
+}
+
+_INDIA_WORD_RE = re.compile(r"\bindia\b")
+
+
+def _is_in_india(location_lower: str) -> bool:
+    """True when a location string clearly points at India."""
+    if _INDIA_WORD_RE.search(location_lower):
+        return True
+    return any(term in location_lower for term in INDIA_LOCATION_TERMS)
+
+
+def is_valid_location(location: str, india_only: bool = False) -> bool:
     """
-    Check if a location represents Bengaluru/Bangalore or a Remote/WFH position.
-    Strictly excludes other on-site cities (Pune, Mumbai, Hyderabad, Gurgaon, Noida, etc.).
+    Priority: Bengaluru on-site jobs first, then remote roles located in India.
+
+    Other Indian cities are accepted only when the role is remote, and remote
+    roles must be in India (so "Washington DC (Remote)" is rejected).
+    `india_only` relaxes the country check for boards that list India only.
     """
     if not location:
         return True
     loc_lower = location.lower()
     is_bangalore = any(b in loc_lower for b in BANGALORE_LOCATIONS)
+    if is_bangalore:
+        return True
     is_remote = any(r in loc_lower for r in REMOTE_LOCATIONS)
-    return is_bangalore or is_remote
+    if not is_remote:
+        return False
+    return india_only or _is_in_india(loc_lower)
 
 
-def passes_filters(title, company, card_text=None, location=None):
+def passes_filters(title, company, card_text=None, location=None, india_only=False):
     """Return (passes, skip_reason) tuple."""
     title_lower = title.lower()
     if any(kw in title_lower for kw in BLACKLISTED_TITLE_KEYWORDS):
@@ -202,7 +239,7 @@ def passes_filters(title, company, card_text=None, location=None):
         return False, f"{title} (irrelevant)"
     if any(bl.lower() in company.lower() for bl in BLACKLISTED_COMPANIES):
         return False, f"{company} (blacklisted)"
-    if location and not is_valid_location(location):
+    if location and not is_valid_location(location, india_only=india_only):
         return False, f"{title} (location: {location})"
     if card_text:
         age = parse_age_hours(card_text.lower())

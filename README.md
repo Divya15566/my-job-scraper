@@ -9,7 +9,7 @@ A powerful, parallel job scraping tool for **18 different job portals** (LinkedI
 - **Parallel Scraping** — Runs multiple scrapers concurrently (Selenium for heavy sites, lightweight HTTP requests for others).
 - **SQLite Database** — All jobs and your application statuses are saved to `jobs.db`.
 - **Instant Discord Alerts** — Jobs are sent to a Discord channel the moment they're found.
-- **Smart Filtering** — Filters by title keywords (e.g., Flutter, Dart), company blacklist, location (including remote), and posting age.
+- **Smart Filtering** — Filters by title keywords (e.g., Flutter, Dart), company blacklist, location, and posting age. Location policy: **Bengaluru on-site first, then remote roles located in India**; remote jobs outside India (e.g. US boards) are rejected.
 
 ## Setup Instructions
 
@@ -27,7 +27,7 @@ A powerful, parallel job scraping tool for **18 different job portals** (LinkedI
    ```
 4. **Edit `config.py`** to customize your search:
    - Modify `SEARCH_KEYWORDS` for your target roles.
-   - Adjust `LOCATION` or add allowed locations in `driver.py` (Remote/WFH is supported).
+   - Adjust `LOCATION` or the allowed-location rules in `driver.py` (`is_valid_location`): Bengaluru on-site plus remote-in-India by default.
    - Toggle specific job portals using the `ENABLE_*` flags.
 
 ## Step-by-Step Guide to Start

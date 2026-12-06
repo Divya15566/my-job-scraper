@@ -63,7 +63,7 @@ def _parse_jobs(data, keyword, is_remote=False):
         try:
             title = (item.get("title") or "").strip()
             company = (item.get("company") or "Jooble Employer").strip()
-            location = (item.get("location") or ("Remote" if is_remote else "Bengaluru")).strip()
+            location = (item.get("location") or ("India" if is_remote else "Bengaluru")).strip()
             link = (item.get("link") or "").strip()
             jooble_id = item.get("id", "")
 
@@ -102,8 +102,11 @@ def scrape_all_keywords(keywords, on_new_job=None):
         return []
 
     all_jobs = []
-    # Jooble needs a country-qualified city; bare "Bengaluru" returns 0 results.
-    locations = ["Bengaluru, Karnataka, India", "Remote"]
+    # Jooble's API has no country parameter: a bare "Remote" returns a global
+    # (US-heavy) feed. Asking for "Remote, India" keeps results inside India.
+    # Jooble reports country-level locations ("India") even for city queries,
+    # so a single India-scoped request is enough.
+    locations = ["Remote, India"]
 
     for keyword in keywords:
         for loc in locations:

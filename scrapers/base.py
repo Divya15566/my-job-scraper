@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 # Allow imports from parent directory
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from driver import passes_filters  # noqa: E402
+from driver import INDIA_ONLY_SOURCES, passes_filters  # noqa: E402
 
 # ── User-Agent rotation ───────────────────────────────────────────────
 
@@ -109,7 +109,10 @@ def safe_text(el, default=""):
 
 def make_job(job_id_prefix, raw_id, title, company, location, url, keyword, source):
     """Create a standardised job dict, filtering through passes_filters."""
-    passes, reason = passes_filters(title, company, location=location)
+    passes, reason = passes_filters(
+        title, company, location=location,
+        india_only=source in INDIA_ONLY_SOURCES,
+    )
     if not passes:
         print(f"    [SKIP] {reason}")
         return None

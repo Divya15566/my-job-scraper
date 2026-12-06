@@ -93,7 +93,7 @@ def _parse_jobs_cards(soup: BeautifulSoup, keyword: str, is_remote: bool = False
             time_el = card.select_one(".status-success span, .status span, .posting-time, .job-duration-label")
             card_text = time_el.get_text(strip=True) if time_el else ""
 
-            passes, reason = passes_filters(title, company, card_text, location)
+            passes, reason = passes_filters(title, company, card_text, location, india_only=True)
             if not passes:
                 print(f"    [SKIP] {reason}")
                 continue
@@ -160,7 +160,7 @@ def _parse_internship_cards(soup: BeautifulSoup, keyword: str, is_remote: bool =
             time_el = card.select_one(".status-success span, .status span, .posting-time")
             card_text = time_el.get_text(strip=True) if time_el else ""
 
-            passes, reason = passes_filters(title, company, card_text, location)
+            passes, reason = passes_filters(title, company, card_text, location, india_only=True)
             if not passes:
                 print(f"    [SKIP] {reason}")
                 continue

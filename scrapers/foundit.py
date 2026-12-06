@@ -64,7 +64,7 @@ def _scrape_keyword(keyword, driver, on_new_job=None):
 
                 job_url = f"https://www.foundit.in/seeker/job-details?id={jid}"
 
-                passes, reason = passes_filters(title, company, card_text=card_text, location=location)
+                passes, reason = passes_filters(title, company, card_text=card_text, location=location, india_only=True)
                 if not passes:
                     continue
 

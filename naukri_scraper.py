@@ -40,7 +40,7 @@ def _parse_job_cards(soup, keyword, is_remote=False):
             time_el = card.find("span", class_="job-post-day")
             card_text = time_el.get_text(strip=True) if time_el else ""
 
-            passes, reason = passes_filters(title, company, card_text, location)
+            passes, reason = passes_filters(title, company, card_text, location, india_only=True)
             if not passes:
                 print(f"    [SKIP] {reason}")
                 continue
