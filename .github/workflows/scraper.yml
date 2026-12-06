@@ -2,13 +2,13 @@ name: Data Job Scraper
 
 on:
   schedule:
-    # GitHub's cron scheduler is best-effort: under load it delays scheduled
-    # events and silently drops them. A single "17 */3 * * *" entry was only
-    # firing ~once per day instead of 8x. So we register many cheap triggers
-    # and let the "Decide whether to run" step enforce the real ~3h cadence.
-    - cron: "4,19,34,49 * * * *"
+    # GitHub's cron scheduler is best-effort and silently drops most events,
+    # so this 6-hourly schedule is only a backup. The reliable trigger is an
+    # external scheduler calling workflow_dispatch via the GitHub API.
+    # The "Decide whether to run" step dedupes triggers that land close together.
+    - cron: "17 */6 * * *"
 
-  # Allows manual execution
+  # Allows manual execution and external triggers
   workflow_dispatch:
 
 permissions:
