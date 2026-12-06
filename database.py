@@ -6,9 +6,11 @@ On first init, migrates any existing seen_jobs_*.json files.
 """
 
 import csv
+import hashlib
 import io
 import json
 import os
+import re
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -16,6 +18,33 @@ from datetime import datetime, timezone
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _DB_PATH = os.path.join(_BASE_DIR, "jobs.db")
 _lock = threading.Lock()
+
+
+# ── Content fingerprint (semantic de-duplication) ─────────────────────
+#
+# job_id alone is not enough: LinkedIn re-lists the same posting under a new
+# numeric ID, and Jooble exposes one underlying job under many jdp IDs. Both
+# therefore look "new" to a UNIQUE(job_id) check even though the user has
+# already been notified. A fingerprint over the normalised title + company +
+# location treats those reposts as the same job, while genuinely different
+# postings (same role at a different city) stay distinct.
+
+_KEY_NOISE_RE = re.compile(r"[^a-z0-9]+")
+
+
+def _normalize_for_key(value) -> str:
+    """Lowercase and collapse everything that isn't a letter/digit."""
+    value = (value or "").lower()
+    return _KEY_NOISE_RE.sub(" ", value).strip()
+
+
+def _fingerprint(job: dict) -> str:
+    parts = (
+        _normalize_for_key(job.get("title")),
+        _normalize_for_key(job.get("company")),
+        _normalize_for_key(job.get("location")),
+    )
+    return hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()
 
 
 # ── Connection helper ──────────────────────────────────────────────────
@@ -40,6 +69,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     url         TEXT DEFAULT '',
     keyword     TEXT DEFAULT '',
     source      TEXT DEFAULT '',
+    fingerprint TEXT DEFAULT '',
     status      TEXT DEFAULT 'new',
     notes       TEXT DEFAULT '',
     found_at    TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
@@ -64,16 +94,42 @@ CREATE INDEX IF NOT EXISTS idx_jobs_found_at ON jobs(found_at);
 
 
 def init_db():
-    """Create tables and migrate legacy JSON files."""
+    """Create tables, migrate legacy JSON files, and backfill job fingerprints."""
     with _lock:
         conn = _connect()
         conn.executescript(_SCHEMA)
         conn.commit()
         conn.close()
 
-    # Migrate old JSON tracking files
+    # Migrate old JSON tracking files (these create legacy ID-only rows)
     _migrate_json("seen_jobs_linkedin.json", "LinkedIn")
     _migrate_json("seen_jobs_others.json", "Others")
+
+    # Add/backfill the fingerprint column for every row, migrated ones included
+    with _lock:
+        conn = _connect()
+        _ensure_fingerprints(conn)
+        conn.commit()
+        conn.close()
+
+
+def _ensure_fingerprints(conn):
+    """Add and backfill jobs.fingerprint for databases created before it existed."""
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "fingerprint" not in columns:
+        conn.execute("ALTER TABLE jobs ADD COLUMN fingerprint TEXT DEFAULT ''")
+
+    missing = conn.execute(
+        "SELECT id, title, company, location FROM jobs "
+        "WHERE fingerprint IS NULL OR fingerprint = ''"
+    ).fetchall()
+    for row in missing:
+        conn.execute(
+            "UPDATE jobs SET fingerprint = ? WHERE id = ?",
+            (_fingerprint(dict(row)), row["id"]),
+        )
+
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_fingerprint ON jobs(fingerprint)")
 
 
 def _migrate_json(filename, label):
@@ -117,15 +173,33 @@ def _migrate_json(filename, label):
 
 def upsert_job(job: dict) -> bool:
     """
-    Insert a new job or ignore if already exists.
-    Returns True if the job was newly inserted (i.e. not seen before).
+    Insert a new job unless its job_id *or* content fingerprint was seen before.
+    Returns True only when the job is genuinely new (so callers only notify once).
     """
+    fingerprint = _fingerprint(job)
     with _lock:
         conn = _connect()
         try:
+            existing = conn.execute(
+                "SELECT id, url FROM jobs WHERE fingerprint = ? LIMIT 1",
+                (fingerprint,),
+            ).fetchone()
+            if existing:
+                # Same real job re-listed under a new ID. Prefer a direct source
+                # link over an aggregator redirect when we later see one.
+                new_url = (job.get("url") or "").strip()
+                old_url = (existing["url"] or "").strip()
+                if new_url and "jooble.org/jdp/" in old_url and "jooble.org" not in new_url:
+                    conn.execute(
+                        "UPDATE jobs SET url = ?, updated_at = ? WHERE id = ?",
+                        (new_url, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), existing["id"]),
+                    )
+                    conn.commit()
+                return False
+
             conn.execute(
-                "INSERT INTO jobs (job_id, title, company, location, url, keyword, source) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO jobs (job_id, title, company, location, url, keyword, source, fingerprint) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     job["job_id"],
                     job.get("title", "Unknown"),
@@ -134,6 +208,7 @@ def upsert_job(job: dict) -> bool:
                     job.get("url", ""),
                     job.get("keyword", ""),
                     job.get("source", ""),
+                    fingerprint,
                 ),
             )
             conn.commit()

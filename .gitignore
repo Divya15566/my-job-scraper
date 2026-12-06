@@ -13,6 +13,8 @@ chrome_profile/
 
 # Runtime data
 seen_jobs*.json
+jobs.db-wal
+jobs.db-shm
 
 # IDE / tools
 .venv/
