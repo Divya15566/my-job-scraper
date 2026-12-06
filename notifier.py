@@ -108,7 +108,17 @@ def send_google_sheet_row(job) -> bool:
         }
         resp = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=15)
         if resp.status_code not in (200, 201, 302):
-            print(f"  [ERROR] Google Sheet returned HTTP {resp.status_code}: {resp.text[:200]}")
+            print(f"  [ERROR] Google Sheet returned HTTP {resp.status_code}")
+            return False
+        # Apps Script answers HTTP 200 even on script errors (and an HTML login
+        # page also returns 200 if access is misconfigured), so inspect the body.
+        try:
+            result = resp.json()
+        except ValueError:
+            result = None
+        if isinstance(result, dict) and result.get("status") == "error":
+            message = str(result.get("message", ""))[:120]
+            print(f"  [ERROR] Google Sheet script error: {message}")
             return False
         return True
     except Exception as e:
